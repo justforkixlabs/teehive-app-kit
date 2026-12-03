@@ -1,0 +1,4114 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "TeeHive Data API",
+    "version": "0.3.0",
+    "description": "Business data for apps hosted by Designer (read-only), plus each app's own state and notifications. Field names: lowercase, no separators; familiar record names kept where the team knows them (internalid, tranid, trandate)."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "appToken": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "appToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A hosted app gets a per-user token (thu_…) from the page hosting it; a backend uses an app credential (tha_…). Both are issued by Designer."
+      }
+    },
+    "schemas": {
+      "Caller": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "app",
+              "user"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ratePerMin": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "scopes",
+          "ratePerMin"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "code"
+        ]
+      },
+      "SalesOrder": {
+        "type": "object",
+        "properties": {
+          "internalid": {
+            "type": "integer",
+            "description": "The record id: the key"
+          },
+          "tranid": {
+            "type": "string",
+            "nullable": true,
+            "description": "Document number as issued. Not a key. Null for a short while after the record is created"
+          },
+          "trandate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "customer": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Customer internalid"
+          },
+          "customertext": {
+            "type": "string",
+            "nullable": true
+          },
+          "salesrep": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Employee internalid"
+          },
+          "salesreptext": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipdate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "jobname": {
+            "type": "string",
+            "nullable": true
+          },
+          "memo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Customer-facing notes"
+          },
+          "ponumber": {
+            "type": "string",
+            "nullable": true,
+            "description": "Customer's PO number"
+          },
+          "decorationnotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "subtotal": {
+            "type": "number",
+            "nullable": true
+          },
+          "discounttotal": {
+            "type": "number",
+            "nullable": true
+          },
+          "shippingcost": {
+            "type": "number",
+            "nullable": true
+          },
+          "taxtotal": {
+            "type": "number",
+            "nullable": true
+          },
+          "total": {
+            "type": "number",
+            "nullable": true
+          },
+          "discountitem": {
+            "type": "integer",
+            "nullable": true
+          },
+          "discountrate": {
+            "type": "string",
+            "nullable": true
+          },
+          "istaxable": {
+            "type": "boolean"
+          },
+          "subsidiary": {
+            "type": "integer",
+            "nullable": true
+          },
+          "location": {
+            "type": "integer",
+            "nullable": true
+          },
+          "department": {
+            "type": "integer",
+            "nullable": true
+          },
+          "partner": {
+            "type": "integer",
+            "nullable": true
+          },
+          "terms": {
+            "type": "integer",
+            "nullable": true
+          },
+          "shipmethod": {
+            "type": "integer",
+            "nullable": true
+          },
+          "leadsource": {
+            "type": "integer",
+            "nullable": true
+          },
+          "subleadsource": {
+            "type": "integer",
+            "nullable": true
+          },
+          "interest": {
+            "type": "integer",
+            "nullable": true
+          },
+          "billaddressee": {
+            "type": "string",
+            "nullable": true
+          },
+          "billaddr1": {
+            "type": "string",
+            "nullable": true
+          },
+          "billaddr2": {
+            "type": "string",
+            "nullable": true
+          },
+          "billcity": {
+            "type": "string",
+            "nullable": true
+          },
+          "billstate": {
+            "type": "string",
+            "nullable": true
+          },
+          "billzip": {
+            "type": "string",
+            "nullable": true
+          },
+          "billcountry": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipaddressee": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipaddr1": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipaddr2": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipcity": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipstate": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipzip": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipcountry": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipphone": {
+            "type": "string",
+            "nullable": true
+          },
+          "frontconversation": {
+            "type": "string",
+            "nullable": true,
+            "description": "Front conversation id"
+          },
+          "created": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          },
+          "modified": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          },
+          "status": {
+            "type": "string",
+            "nullable": true,
+            "description": "A Pending Approval, B Pending Fulfillment, C Cancelled, D Partially Fulfilled, E Pending Billing/Partially Fulfilled, F Pending Billing, G Billed, H Closed"
+          },
+          "statustext": {
+            "type": "string",
+            "nullable": true
+          },
+          "estimate": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Estimate the order was created from (null if none) internalid"
+          },
+          "stage": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Production stage the order is in (Design, Receiving, Screen Print, …). Kept on the order for now; it will be derived from the lines once they carry steps"
+          },
+          "stagetext": {
+            "type": "string",
+            "nullable": true
+          },
+          "productiontype": {
+            "type": "integer",
+            "nullable": true
+          },
+          "productiontypetext": {
+            "type": "string",
+            "nullable": true
+          },
+          "decoration": {
+            "type": "string",
+            "nullable": true,
+            "description": "e.g. \"1 Color Screen\""
+          },
+          "mustshipdate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "description": "Must ship by",
+            "example": "2026-11-30"
+          },
+          "inhandsdate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "description": "Customer needs it in hand by",
+            "example": "2026-11-30"
+          },
+          "enddate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "urgent": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "priority": {
+            "type": "integer",
+            "nullable": true
+          },
+          "press": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipmethodtext": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Pieces: inventory lines only"
+          },
+          "quantitybackordered": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Inventory lines; above 0 = waiting on blanks"
+          },
+          "quantitycommitted": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "internalid",
+          "tranid",
+          "trandate",
+          "customer",
+          "customertext",
+          "salesrep",
+          "salesreptext",
+          "shipdate",
+          "jobname",
+          "memo",
+          "ponumber",
+          "decorationnotes",
+          "subtotal",
+          "discounttotal",
+          "shippingcost",
+          "taxtotal",
+          "total",
+          "discountitem",
+          "discountrate",
+          "istaxable",
+          "subsidiary",
+          "location",
+          "department",
+          "partner",
+          "terms",
+          "shipmethod",
+          "leadsource",
+          "subleadsource",
+          "interest",
+          "billaddressee",
+          "billaddr1",
+          "billaddr2",
+          "billcity",
+          "billstate",
+          "billzip",
+          "billcountry",
+          "shipaddressee",
+          "shipaddr1",
+          "shipaddr2",
+          "shipcity",
+          "shipstate",
+          "shipzip",
+          "shipcountry",
+          "shipphone",
+          "frontconversation",
+          "created",
+          "modified",
+          "status",
+          "statustext",
+          "estimate",
+          "stage",
+          "stagetext",
+          "productiontype",
+          "productiontypetext",
+          "decoration",
+          "mustshipdate",
+          "inhandsdate",
+          "enddate",
+          "urgent",
+          "priority",
+          "press",
+          "shipmethodtext",
+          "quantity",
+          "quantitybackordered",
+          "quantitycommitted"
+        ]
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "hasmore": {
+            "type": "boolean",
+            "description": "More records after this page: request offset + limit"
+          }
+        },
+        "required": [
+          "limit",
+          "offset",
+          "hasmore"
+        ]
+      },
+      "TransactionLine": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The line's id on this transaction (stable, may have gaps)"
+          },
+          "item": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Item internalid"
+          },
+          "itemid": {
+            "type": "string",
+            "nullable": true
+          },
+          "itemtype": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Always positive"
+          },
+          "quantitycommitted": {
+            "type": "integer",
+            "nullable": true
+          },
+          "quantitybackordered": {
+            "type": "integer",
+            "nullable": true
+          },
+          "quantityfulfilled": {
+            "type": "integer",
+            "nullable": true
+          },
+          "quantitybilled": {
+            "type": "integer",
+            "nullable": true
+          },
+          "rate": {
+            "type": "number",
+            "nullable": true
+          },
+          "amount": {
+            "type": "number",
+            "nullable": true
+          },
+          "isclosed": {
+            "type": "boolean"
+          },
+          "routing": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Manufacturing routing internalid"
+          },
+          "routingtext": {
+            "type": "string",
+            "nullable": true
+          },
+          "routingstep": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The routing step the line is at internalid"
+          },
+          "routingsteptext": {
+            "type": "string",
+            "nullable": true
+          },
+          "workcenter": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Work center of that step internalid"
+          },
+          "workcentertext": {
+            "type": "string",
+            "nullable": true
+          },
+          "stepderived": {
+            "type": "boolean",
+            "description": "True when the line has no step of its own and it was derived from the order's stage"
+          },
+          "personalization": {
+            "type": "string",
+            "nullable": true
+          },
+          "options": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "line",
+          "item",
+          "itemid",
+          "itemtype",
+          "quantity",
+          "quantitycommitted",
+          "quantitybackordered",
+          "quantityfulfilled",
+          "quantitybilled",
+          "rate",
+          "amount",
+          "isclosed",
+          "routing",
+          "routingtext",
+          "routingstep",
+          "routingsteptext",
+          "workcenter",
+          "workcentertext",
+          "stepderived",
+          "personalization",
+          "options"
+        ]
+      },
+      "SalesOrderDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SalesOrder"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TransactionLine"
+                }
+              }
+            },
+            "required": [
+              "items"
+            ]
+          }
+        ]
+      },
+      "Estimate": {
+        "type": "object",
+        "properties": {
+          "internalid": {
+            "type": "integer",
+            "description": "The record id: the key"
+          },
+          "tranid": {
+            "type": "string",
+            "nullable": true,
+            "description": "Document number as issued. Not a key. Null for a short while after the record is created"
+          },
+          "trandate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "customer": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Customer internalid"
+          },
+          "customertext": {
+            "type": "string",
+            "nullable": true
+          },
+          "salesrep": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Employee internalid"
+          },
+          "salesreptext": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipdate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "jobname": {
+            "type": "string",
+            "nullable": true
+          },
+          "memo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Customer-facing notes"
+          },
+          "ponumber": {
+            "type": "string",
+            "nullable": true,
+            "description": "Customer's PO number"
+          },
+          "decorationnotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "subtotal": {
+            "type": "number",
+            "nullable": true
+          },
+          "discounttotal": {
+            "type": "number",
+            "nullable": true
+          },
+          "shippingcost": {
+            "type": "number",
+            "nullable": true
+          },
+          "taxtotal": {
+            "type": "number",
+            "nullable": true
+          },
+          "total": {
+            "type": "number",
+            "nullable": true
+          },
+          "discountitem": {
+            "type": "integer",
+            "nullable": true
+          },
+          "discountrate": {
+            "type": "string",
+            "nullable": true
+          },
+          "istaxable": {
+            "type": "boolean"
+          },
+          "subsidiary": {
+            "type": "integer",
+            "nullable": true
+          },
+          "location": {
+            "type": "integer",
+            "nullable": true
+          },
+          "department": {
+            "type": "integer",
+            "nullable": true
+          },
+          "partner": {
+            "type": "integer",
+            "nullable": true
+          },
+          "terms": {
+            "type": "integer",
+            "nullable": true
+          },
+          "shipmethod": {
+            "type": "integer",
+            "nullable": true
+          },
+          "leadsource": {
+            "type": "integer",
+            "nullable": true
+          },
+          "subleadsource": {
+            "type": "integer",
+            "nullable": true
+          },
+          "interest": {
+            "type": "integer",
+            "nullable": true
+          },
+          "billaddressee": {
+            "type": "string",
+            "nullable": true
+          },
+          "billaddr1": {
+            "type": "string",
+            "nullable": true
+          },
+          "billaddr2": {
+            "type": "string",
+            "nullable": true
+          },
+          "billcity": {
+            "type": "string",
+            "nullable": true
+          },
+          "billstate": {
+            "type": "string",
+            "nullable": true
+          },
+          "billzip": {
+            "type": "string",
+            "nullable": true
+          },
+          "billcountry": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipaddressee": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipaddr1": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipaddr2": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipcity": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipstate": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipzip": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipcountry": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipphone": {
+            "type": "string",
+            "nullable": true
+          },
+          "frontconversation": {
+            "type": "string",
+            "nullable": true,
+            "description": "Front conversation id"
+          },
+          "created": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          },
+          "modified": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          },
+          "status": {
+            "type": "string",
+            "nullable": true,
+            "description": "A Open, B Processed, C Closed, X Expired, V Voided"
+          },
+          "statustext": {
+            "type": "string",
+            "nullable": true
+          },
+          "expirationdate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "example": "2026-11-30"
+          }
+        },
+        "required": [
+          "internalid",
+          "tranid",
+          "trandate",
+          "customer",
+          "customertext",
+          "salesrep",
+          "salesreptext",
+          "shipdate",
+          "jobname",
+          "memo",
+          "ponumber",
+          "decorationnotes",
+          "subtotal",
+          "discounttotal",
+          "shippingcost",
+          "taxtotal",
+          "total",
+          "discountitem",
+          "discountrate",
+          "istaxable",
+          "subsidiary",
+          "location",
+          "department",
+          "partner",
+          "terms",
+          "shipmethod",
+          "leadsource",
+          "subleadsource",
+          "interest",
+          "billaddressee",
+          "billaddr1",
+          "billaddr2",
+          "billcity",
+          "billstate",
+          "billzip",
+          "billcountry",
+          "shipaddressee",
+          "shipaddr1",
+          "shipaddr2",
+          "shipcity",
+          "shipstate",
+          "shipzip",
+          "shipcountry",
+          "shipphone",
+          "frontconversation",
+          "created",
+          "modified",
+          "status",
+          "statustext",
+          "expirationdate"
+        ]
+      },
+      "EstimateDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Estimate"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TransactionLine"
+                }
+              }
+            },
+            "required": [
+              "items"
+            ]
+          }
+        ]
+      },
+      "DesignProject": {
+        "type": "object",
+        "properties": {
+          "internalid": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Project number, e.g. DP13366"
+          },
+          "altname": {
+            "type": "string",
+            "nullable": true,
+            "description": "Title"
+          },
+          "customer": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Customer internalid"
+          },
+          "customertext": {
+            "type": "string",
+            "nullable": true
+          },
+          "estimate": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Estimate internalid"
+          },
+          "salesorder": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Paying sales order internalid"
+          },
+          "status": {
+            "type": "integer",
+            "nullable": true,
+            "description": "1 Active, 2 Cancelled, 3 Completed; null = not set yet (\"Open\")"
+          },
+          "statustext": {
+            "type": "string"
+          },
+          "itemstatus": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Summary of the active items' design status: theirs when all share one, else 100 (Mixed); null with no items"
+          },
+          "itemstatustext": {
+            "type": "string",
+            "nullable": true
+          },
+          "salesrep": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Employee internalid"
+          },
+          "salesreptext": {
+            "type": "string",
+            "nullable": true
+          },
+          "salesrepemail": {
+            "type": "string",
+            "nullable": true
+          },
+          "designer": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Employee internalid"
+          },
+          "designertext": {
+            "type": "string",
+            "nullable": true
+          },
+          "arttype": {
+            "type": "integer",
+            "nullable": true
+          },
+          "rushfee": {
+            "type": "number",
+            "nullable": true
+          },
+          "duedate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "orderduedate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "completeddate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "designstarted": {
+            "type": "string",
+            "nullable": true,
+            "description": "When the designer started work",
+            "example": "2026-11-30T14:05:00"
+          },
+          "designcompleted": {
+            "type": "string",
+            "nullable": true,
+            "description": "When the designer marked the design complete",
+            "example": "2026-11-30T14:05:00"
+          },
+          "sent": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          },
+          "memo": {
+            "type": "string",
+            "nullable": true
+          },
+          "spec": {
+            "type": "string",
+            "nullable": true
+          },
+          "frontconversation": {
+            "type": "string",
+            "nullable": true
+          },
+          "created": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          },
+          "modified": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          }
+        },
+        "required": [
+          "internalid",
+          "name",
+          "altname",
+          "customer",
+          "customertext",
+          "estimate",
+          "salesorder",
+          "status",
+          "statustext",
+          "itemstatus",
+          "itemstatustext",
+          "salesrep",
+          "salesreptext",
+          "salesrepemail",
+          "designer",
+          "designertext",
+          "arttype",
+          "rushfee",
+          "duedate",
+          "orderduedate",
+          "completeddate",
+          "designstarted",
+          "designcompleted",
+          "sent",
+          "memo",
+          "spec",
+          "frontconversation",
+          "created",
+          "modified"
+        ]
+      },
+      "DesignItem": {
+        "type": "object",
+        "properties": {
+          "internalid": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "altname": {
+            "type": "string",
+            "nullable": true
+          },
+          "designproject": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Design project internalid"
+          },
+          "line": {
+            "type": "integer",
+            "nullable": true
+          },
+          "item": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Item internalid"
+          },
+          "garment": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Garment internalid"
+          },
+          "placement": {
+            "type": "string",
+            "nullable": true
+          },
+          "decorationtype": {
+            "type": "string",
+            "nullable": true
+          },
+          "routing": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Manufacturing routing internalid"
+          },
+          "inkcolors": {
+            "type": "string",
+            "nullable": true
+          },
+          "colors": {
+            "type": "string",
+            "nullable": true
+          },
+          "fonts": {
+            "type": "string",
+            "nullable": true
+          },
+          "garmentsizes": {
+            "type": "string",
+            "nullable": true
+          },
+          "garmentcolors": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "integer",
+            "nullable": true
+          },
+          "price": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Design status: 1 Open, 2 In Review, 3 Pending Approval, 4 Redraw, 5 Approved, 6 Rejected, 7 Closed, 8 Expired, 9 Pending Payment, 10 Payable, 11 Production, 12 Done"
+          },
+          "statustext": {
+            "type": "string",
+            "nullable": true
+          },
+          "stage": {
+            "type": "integer",
+            "nullable": true
+          },
+          "designer": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Employee internalid"
+          },
+          "revision": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Current revision internalid"
+          },
+          "submitted": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          },
+          "viewed": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          },
+          "approved": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          },
+          "memo": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "internalid",
+          "name",
+          "altname",
+          "designproject",
+          "line",
+          "item",
+          "garment",
+          "placement",
+          "decorationtype",
+          "routing",
+          "inkcolors",
+          "colors",
+          "fonts",
+          "garmentsizes",
+          "garmentcolors",
+          "quantity",
+          "price",
+          "status",
+          "statustext",
+          "stage",
+          "designer",
+          "revision",
+          "submitted",
+          "viewed",
+          "approved",
+          "memo"
+        ]
+      },
+      "DesignProjectDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DesignProject"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DesignItem"
+                }
+              }
+            },
+            "required": [
+              "items"
+            ]
+          }
+        ]
+      },
+      "DesignRevision": {
+        "type": "object",
+        "properties": {
+          "internalid": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "designproject": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Design project internalid"
+          },
+          "designitem": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Design item internalid"
+          },
+          "revision": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Revision number"
+          },
+          "status": {
+            "type": "integer",
+            "nullable": true
+          },
+          "statustext": {
+            "type": "string",
+            "nullable": true
+          },
+          "designer": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Employee internalid"
+          },
+          "submitter": {
+            "type": "integer",
+            "nullable": true
+          },
+          "reviewer": {
+            "type": "integer",
+            "nullable": true
+          },
+          "designed": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          },
+          "submitted": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          },
+          "viewed": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          },
+          "reviewed": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          },
+          "inkcolors": {
+            "type": "string",
+            "nullable": true
+          },
+          "dimensions": {
+            "type": "string",
+            "nullable": true
+          },
+          "memo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Designer's note"
+          },
+          "review": {
+            "type": "string",
+            "nullable": true,
+            "description": "Customer's feedback"
+          }
+        },
+        "required": [
+          "internalid",
+          "name",
+          "designproject",
+          "designitem",
+          "revision",
+          "status",
+          "statustext",
+          "designer",
+          "submitter",
+          "reviewer",
+          "designed",
+          "submitted",
+          "viewed",
+          "reviewed",
+          "inkcolors",
+          "dimensions",
+          "memo",
+          "review"
+        ]
+      },
+      "OrderDesignItem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DesignItem"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "salesorder": {
+                "type": "integer",
+                "description": "The sales order whose estimate the design project came from"
+              }
+            },
+            "required": [
+              "salesorder"
+            ]
+          }
+        ]
+      },
+      "ThroughputDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "productiontype": {
+            "type": "integer",
+            "nullable": true
+          },
+          "productiontypetext": {
+            "type": "string",
+            "nullable": true
+          },
+          "invoices": {
+            "type": "integer"
+          },
+          "pieces": {
+            "type": "integer",
+            "description": "Inventory lines"
+          },
+          "amount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "productiontype",
+          "productiontypetext",
+          "invoices",
+          "pieces",
+          "amount"
+        ]
+      },
+      "BlanksOrder": {
+        "type": "object",
+        "properties": {
+          "salesorder": {
+            "type": "integer"
+          },
+          "backorderedlines": {
+            "type": "integer"
+          },
+          "onpo": {
+            "type": "integer",
+            "description": "Of those lines, how many have their item on an open purchase order (pooled: by item, not by order)"
+          },
+          "expected": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "description": "Earliest expected receipt among those purchase orders",
+            "example": "2026-11-30"
+          },
+          "ponumber": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "salesorder",
+          "backorderedlines",
+          "onpo",
+          "expected",
+          "ponumber"
+        ]
+      },
+      "ProductionInputs": {
+        "type": "object",
+        "properties": {
+          "asof": {
+            "type": "string"
+          },
+          "refreshedat": {
+            "type": "string",
+            "nullable": true
+          },
+          "refresherror": {
+            "type": "string",
+            "nullable": true
+          },
+          "historystart": {
+            "type": "string",
+            "nullable": true,
+            "description": "Stage changes before this are not \"in cell since\""
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "internalid": {
+                  "type": "integer"
+                },
+                "tranid": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "trandate": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "status": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "customer": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "customertext": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "ponumber": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "stage": {
+                  "type": "integer",
+                  "nullable": true,
+                  "description": "Production stage (routing status): Design, Receiving, Screen Print…"
+                },
+                "productiontype": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "decoration": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "mustshipdate": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "inhandsdate": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "enddate": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "urgent": {
+                  "type": "boolean"
+                },
+                "priority": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "press": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "shipmethodtext": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "shipstate": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "quantity": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "quantitybackordered": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "total": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "stagechangedat": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "When the order last changed stage (timestamp)"
+                },
+                "proofurl": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "The order folder's proof: a Designer URL valid 60 minutes for this app; null when none"
+                }
+              },
+              "required": [
+                "internalid",
+                "tranid",
+                "trandate",
+                "status",
+                "customer",
+                "customertext",
+                "ponumber",
+                "stage",
+                "productiontype",
+                "decoration",
+                "mustshipdate",
+                "inhandsdate",
+                "enddate",
+                "urgent",
+                "priority",
+                "press",
+                "shipmethodtext",
+                "shipstate",
+                "quantity",
+                "quantitybackordered",
+                "total",
+                "stagechangedat",
+                "proofurl"
+              ]
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "salesorder": {
+                  "type": "integer"
+                },
+                "colors": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "inks": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "placement": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "designproject": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "proofrevision": {
+                  "type": "integer",
+                  "nullable": true,
+                  "description": "The revision with a proof"
+                },
+                "revision": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "decorationtype": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "proofurl": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "The design item's proof, as for orders"
+                }
+              },
+              "required": [
+                "salesorder",
+                "colors",
+                "inks",
+                "placement",
+                "designproject",
+                "proofrevision",
+                "revision",
+                "decorationtype",
+                "proofurl"
+              ]
+            }
+          },
+          "inkspecs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "revision": {
+                  "type": "integer"
+                },
+                "inkcolor": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "hex": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "revision",
+                "inkcolor",
+                "name",
+                "code",
+                "hex"
+              ]
+            }
+          },
+          "artwork": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "salesorder": {
+                  "type": "integer"
+                },
+                "inks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "screens": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "stitches": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "colorchanges": {
+                  "type": "integer",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "salesorder",
+                "inks",
+                "screens",
+                "stitches",
+                "colorchanges"
+              ]
+            }
+          },
+          "blanks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "salesorder": {
+                  "type": "integer"
+                },
+                "quantitybackordered": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "quantityonpurchaseorder": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "expecteddate": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "purchaseorder": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "salesorder",
+                "quantitybackordered",
+                "quantityonpurchaseorder",
+                "expecteddate",
+                "purchaseorder"
+              ]
+            }
+          },
+          "throughput": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "productiontype": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "quantity": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "amount": {
+                  "type": "number",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "date",
+                "productiontype",
+                "quantity",
+                "amount"
+              ]
+            }
+          }
+        },
+        "required": [
+          "asof",
+          "refreshedat",
+          "refresherror",
+          "historystart",
+          "orders",
+          "items",
+          "inkspecs",
+          "artwork",
+          "blanks",
+          "throughput"
+        ]
+      },
+      "StateEntry": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "updatedBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "bytes",
+          "updatedAt",
+          "updatedBy"
+        ]
+      },
+      "StateValue": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "updatedBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "updatedAt",
+          "updatedBy"
+        ]
+      },
+      "StatePut": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "nullable": true
+          },
+          "ifUpdatedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Write only if the stored value is still this version (its updatedAt; null = the key must not exist yet). Otherwise 409 CONFLICT, and nothing is written. Use it whenever several people edit the same key."
+          }
+        }
+      },
+      "Notification": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "A list the app's admin defined (Admin > Apps), e.g. \"alerts\""
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000,
+            "description": "Plain text; sent escaped, never as HTML"
+          }
+        },
+        "required": [
+          "list",
+          "subject",
+          "text"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/me": {
+      "get": {
+        "tags": [
+          "Caller"
+        ],
+        "summary": "Who is calling, and with which scopes",
+        "responses": {
+          "200": {
+            "description": "The caller",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Caller"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/salesorders": {
+      "get": {
+        "tags": [
+          "Sales orders"
+        ],
+        "summary": "List sales orders, newest first",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^([A-Z]|open)(,([A-Z]|open))*$",
+              "description": "Status codes, comma-separated (e.g. B,D,E); \"open\" = every open status (sales orders A,B,D,E; estimates A)"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "description": "Customer internalid"
+            },
+            "required": false,
+            "name": "customer",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "description": "Sales rep internalid"
+            },
+            "required": false,
+            "name": "salesrep",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "trandate on or after",
+              "example": "2026-11-01"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "trandate on or before",
+              "example": "2026-11-01"
+            },
+            "required": false,
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$",
+              "description": "modified on or after (account time)"
+            },
+            "required": false,
+            "name": "modifiedsince",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\w-]{1,32}$",
+              "description": "Exact document number"
+            },
+            "required": false,
+            "name": "tranid",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 50,
+              "description": "1–500, default 50"
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "nullable": false,
+              "minimum": 0,
+              "description": "Records to skip, default 0"
+            },
+            "required": false,
+            "name": "offset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of sales orders",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SalesOrder"
+                      }
+                    },
+                    "page": {
+                      "$ref": "#/components/schemas/Page"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/salesorders/{id}": {
+      "get": {
+        "tags": [
+          "Sales orders"
+        ],
+        "summary": "One sales order with its lines",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The sales order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SalesOrderDetail"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/salesorders/{id}/items": {
+      "get": {
+        "tags": [
+          "Sales orders"
+        ],
+        "summary": "The lines of one sales order",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lines, in line order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TransactionLine"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/estimates": {
+      "get": {
+        "tags": [
+          "Estimates"
+        ],
+        "summary": "List estimates, newest first",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^([A-Z]|open)(,([A-Z]|open))*$",
+              "description": "Status codes, comma-separated (e.g. B,D,E); \"open\" = every open status (sales orders A,B,D,E; estimates A)"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "description": "Customer internalid"
+            },
+            "required": false,
+            "name": "customer",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "description": "Sales rep internalid"
+            },
+            "required": false,
+            "name": "salesrep",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "trandate on or after",
+              "example": "2026-11-01"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "trandate on or before",
+              "example": "2026-11-01"
+            },
+            "required": false,
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$",
+              "description": "modified on or after (account time)"
+            },
+            "required": false,
+            "name": "modifiedsince",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\w-]{1,32}$",
+              "description": "Exact document number"
+            },
+            "required": false,
+            "name": "tranid",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 50,
+              "description": "1–500, default 50"
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "nullable": false,
+              "minimum": 0,
+              "description": "Records to skip, default 0"
+            },
+            "required": false,
+            "name": "offset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of estimates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Estimate"
+                      }
+                    },
+                    "page": {
+                      "$ref": "#/components/schemas/Page"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/estimates/{id}": {
+      "get": {
+        "tags": [
+          "Estimates"
+        ],
+        "summary": "One estimate with its lines",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The estimate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EstimateDetail"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/estimates/{id}/items": {
+      "get": {
+        "tags": [
+          "Estimates"
+        ],
+        "summary": "The lines of one estimate",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lines, in line order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TransactionLine"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/designprojects": {
+      "get": {
+        "tags": [
+          "Design projects"
+        ],
+        "summary": "List design projects, newest first",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(\\d+|open)(,(\\d+|open))*$",
+              "description": "Project status codes, comma-separated; \"open\" = not set yet (e.g. open,1)"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "description": "Customer internalid"
+            },
+            "required": false,
+            "name": "customer",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "description": "Sales rep internalid"
+            },
+            "required": false,
+            "name": "salesrep",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "description": "Designer internalid"
+            },
+            "required": false,
+            "name": "designer",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$",
+              "description": "modified on or after (account time)"
+            },
+            "required": false,
+            "name": "modifiedsince",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 50,
+              "description": "1–500, default 50"
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "nullable": false,
+              "minimum": 0,
+              "description": "Records to skip, default 0"
+            },
+            "required": false,
+            "name": "offset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of design projects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DesignProject"
+                      }
+                    },
+                    "page": {
+                      "$ref": "#/components/schemas/Page"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/designprojects/{id}": {
+      "get": {
+        "tags": [
+          "Design projects"
+        ],
+        "summary": "One design project with its items",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The design project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DesignProjectDetail"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/designprojects/{id}/items": {
+      "get": {
+        "tags": [
+          "Design projects"
+        ],
+        "summary": "The items of one design project",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Items, in line order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DesignItem"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/designprojects/{id}/items/{itemid}/revisions": {
+      "get": {
+        "tags": [
+          "Design projects"
+        ],
+        "summary": "The revisions of one design item",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": true,
+            "name": "itemid",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revisions, oldest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DesignRevision"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/designitems": {
+      "get": {
+        "tags": [
+          "Design projects"
+        ],
+        "summary": "Design items for sales orders (the design projects created from each order's estimate)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(,\\d+){0,199}$",
+              "description": "Sales order internalids, comma-separated (up to 200)"
+            },
+            "required": true,
+            "name": "salesorder",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Items, by order, project and line",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderDesignItem"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/production/throughput": {
+      "get": {
+        "tags": [
+          "Production"
+        ],
+        "summary": "Invoiced pieces and dollars per day and production type",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Invoices dated on or after (at most 180 days back)",
+              "example": "2026-10-01"
+            },
+            "required": true,
+            "name": "from",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One row per day and production type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ThroughputDay"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/production/blanks": {
+      "get": {
+        "tags": [
+          "Production"
+        ],
+        "summary": "Open sales orders waiting on blanks, and whether those items are on an open purchase order",
+        "responses": {
+          "200": {
+            "description": "One row per order with backordered lines",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BlanksOrder"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/production/inputs": {
+      "get": {
+        "tags": [
+          "Production"
+        ],
+        "summary": "Everything a planning board needs about open sales orders, in one read",
+        "description": "Open orders with stage, dates, press, pieces and backorders; their design items, ink specs and artwork (inks, screens, stitches); blanks; invoiced throughput. Read-only; refreshed every minute. Proof links are signed for the calling app and expire in 60 minutes: fetch the inputs again for fresh ones.",
+        "responses": {
+          "200": {
+            "description": "The inputs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductionInputs"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/production/proof": {
+      "get": {
+        "tags": [
+          "Production"
+        ],
+        "summary": "A proof PDF, from a signed link in /production/inputs",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "so",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "dp",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "app",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "exp",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "sig",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PDF",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/state": {
+      "get": {
+        "tags": [
+          "App state"
+        ],
+        "summary": "The app's stored keys",
+        "description": "Small JSON documents the app keeps for all its users (e.g. a board's overrides). Per app: another app can't read them.",
+        "responses": {
+          "200": {
+            "description": "Keys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StateEntry"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/state/{key}": {
+      "get": {
+        "tags": [
+          "App state"
+        ],
+        "summary": "Read one value",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,80}$",
+              "example": "overrides"
+            },
+            "required": true,
+            "name": "key",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The value",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StateValue"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "App state"
+        ],
+        "summary": "Store one value (JSON, at most 256 KB; 200 keys per app)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,80}$",
+              "example": "overrides"
+            },
+            "required": true,
+            "name": "key",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatePut"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "updatedAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Changed since ifUpdatedAt"
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "App state"
+        ],
+        "summary": "Delete one value",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,80}$",
+              "example": "overrides"
+            },
+            "required": true,
+            "name": "key",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "deleted": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "deleted"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notify": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Email a note to one of the app's lists",
+        "description": "Recipients and sender are set by an admin for the app (Admin > Apps); the app only names the list. Plain text, the app's name in the subject, at most 20 an hour per app.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Notification"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "sent": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "sent"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

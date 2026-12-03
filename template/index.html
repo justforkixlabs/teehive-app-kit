@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open sales orders</title>
+  <!-- In your app repo, copy theme.css and dist/index.js from @teehive/app-kit next to this file
+       (or reference them from node_modules when you build). -->
+  <link rel="stylesheet" href="./theme.css">
+  <style>
+    main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+    header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    h1 { font-size: 20px; margin: 0; }
+    .th-card { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Open sales orders</h1>
+      <span class="th-muted" id="who"></span>
+    </header>
+    <div class="th-card">
+      <table class="th-table">
+        <thead>
+          <tr><th>Order</th><th>Date</th><th>Customer</th><th>Job</th><th>Status</th><th class="th-num">Total</th></tr>
+        </thead>
+        <tbody id="rows"><tr><td colspan="6" class="th-muted">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="th-muted" id="more"></p>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

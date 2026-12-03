@@ -1,0 +1,28 @@
+{
+  "name": "@teehive/app-kit",
+  "version": "0.1.0",
+  "description": "SDK for apps hosted by TeeHive Designer: typed Data API client, theme tokens, app template",
+  "type": "module",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./theme.css": "./theme.css"
+  },
+  "files": ["dist", "theme.css", "spec", "template", "CLAUDE.md", "README.md"],
+  "scripts": {
+    "spec": "bun scripts/fetch-spec.ts",
+    "generate": "openapi-typescript spec/openapi.json -o src/types.ts",
+    "build": "bun build src/index.ts --outdir dist --target browser --format esm && tsc -p tsconfig.build.json && cp dist/index.js theme.css template/",
+    "check": "tsc --noEmit && bun test"
+  },
+  "devDependencies": {
+    "bun-types": "^1.4.5",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,89 @@
+/*
+ * TeeHive theme tokens: the same --th- variables Designer uses.
+ * Inside Designer, the hosting page passes the user's current theme; these are the defaults
+ * (Default Dark), with Light under [data-theme="light"].
+ *
+ * Use the variables, never the hex values: a user's theme (Ocean, Light, Custom…) then applies.
+ */
+:root {
+  --th-primary: #f59e0b;
+  --th-primary-light: #fbbf24;
+  --th-primary-dark: #d97706;
+  --th-bg-page: #0f0f0f;
+  --th-bg-card: #1a1a1a;
+  --th-bg-elevated: #242424;
+  --th-text-primary: #f5f5f5;
+  --th-text-secondary: #a3a3a3;
+  --th-text-muted: #737373;
+  --th-border: #2e2e2e;
+  --th-border-light: #404040;
+  --th-success: #67c23a;
+  --th-warning: #e6a23c;
+  --th-danger: #f56c6c;
+  --th-info: #909399;
+  --th-font-family: "SN Pro", -apple-system, BlinkMacSystemFont, "San Francisco", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --th-font-size: 14px;
+  --th-radius: 4px;
+  --th-radius-card: 6px;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --th-bg-page: #f5f5f5;
+  --th-bg-card: #ffffff;
+  --th-bg-elevated: #fafafa;
+  --th-text-primary: #1a1a1a;
+  --th-text-secondary: #525252;
+  --th-text-muted: #737373;
+  --th-border: #e5e5e5;
+  --th-border-light: #d4d4d4;
+  color-scheme: light;
+}
+
+/* Base: an app looks like part of Designer with no further CSS */
+html, body {
+  margin: 0;
+  background: var(--th-bg-page);
+  color: var(--th-text-primary);
+  font-family: var(--th-font-family);
+  font-size: var(--th-font-size);
+  line-height: 1.5;
+}
+
+.th-card {
+  background: var(--th-bg-card);
+  border: 1px solid var(--th-border);
+  border-radius: var(--th-radius-card);
+  padding: 16px;
+}
+
+.th-table { width: 100%; border-collapse: collapse; }
+.th-table th {
+  text-align: left; font-weight: 600; color: var(--th-text-secondary);
+  border-bottom: 1px solid var(--th-border); padding: 8px 12px; white-space: nowrap;
+}
+.th-table td { border-bottom: 1px solid var(--th-border); padding: 8px 12px; }
+.th-table tr:hover td { background: var(--th-bg-elevated); }
+.th-num { text-align: right; font-variant-numeric: tabular-nums; }
+.th-nowrap { white-space: nowrap; }
+
+.th-muted { color: var(--th-text-muted); }
+.th-badge {
+  display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 12px; line-height: 20px;
+  background: var(--th-bg-elevated); border: 1px solid var(--th-border-light); color: var(--th-text-secondary);
+}
+.th-badge.is-warning { color: var(--th-warning); border-color: var(--th-warning); }
+.th-badge.is-danger { color: var(--th-danger); border-color: var(--th-danger); }
+.th-badge.is-success { color: var(--th-success); border-color: var(--th-success); }
+
+.th-button {
+  font: inherit; cursor: pointer; border-radius: var(--th-radius); padding: 6px 14px;
+  background: var(--th-primary); color: #111; border: 1px solid var(--th-primary);
+}
+.th-button:hover { background: var(--th-primary-light); }
+.th-button.is-plain { background: transparent; color: var(--th-text-primary); border-color: var(--th-border-light); }
+
+.th-error {
+  border: 1px solid var(--th-danger); color: var(--th-danger); border-radius: var(--th-radius);
+  padding: 8px 12px; background: color-mix(in srgb, var(--th-danger) 10%, transparent);
+}

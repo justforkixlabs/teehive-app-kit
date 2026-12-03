@@ -1,0 +1,8 @@
+{
+  "slug": "open-orders",
+  "name": "Open sales orders",
+  "icon": "list",
+  "kind": "frontend",
+  "entry": "index.html",
+  "permissions": ["data:read"]
+}
