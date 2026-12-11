@@ -10,9 +10,10 @@ Everything needed to build an app that TeeHive Designer hosts:
 | `template/` | A working frontend app (open sales orders), its manifest, and a local dev server |
 | `CLAUDE.md` | Rules and data notes for AI coding agents (and people) building an app |
 
-Version **0.1** (Data API 0.3). Business data is read-only: sales orders (with production fields
+Version **0.2** (Data API 0.4). Business data is read-only: sales orders (with production fields
 and the line routing model), estimates (with lines), design projects (with items and revisions),
-design items for orders, and production views (throughput, blanks, planning inputs). Apps can also
+design items for orders, items (by SKU, name, UPC, matrix family or id), and production views
+(throughput, blanks, planning inputs). Apps can also
 keep their own state (`api.state`) and send notifications to lists an admin sets up (`api.notify`).
 
 ## Use
@@ -27,9 +28,10 @@ for (const so of open.data) console.log(formatTranid('salesorder', so.tranid), s
 
 const order = await api.salesorders.get(open.data[0].internalid)   // with order.items
 for await (const dp of api.designprojects.all({ status: 'open,1' })) { /* every open or active project */ }
+const sizes = await api.items.list({ prefix: 'TEE100', matrix: 'child' })   // from NetSuite; source: 'cache' for type-ahead
 ```
 
-Install it as a git dependency (`github:justforkixlabs/teehive-app-kit#v0.1.0`), or copy
+Install it as a git dependency (`github:justforkixlabs/teehive-app-kit#v0.2.0`), or copy
 `dist/index.js` and `theme.css` into your app.
 
 ## Credentials

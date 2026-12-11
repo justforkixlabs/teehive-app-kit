@@ -63,6 +63,26 @@ describe('client', () => {
   })
 })
 
+describe('items', () => {
+  test('list says its source; get unwraps; byIds batches 200 a request with any status', async () => {
+    const ids = Array.from({ length: 250 }, (_, i) => i + 1)
+    const page = (rows: number[]) => ({ body: { data: rows.map((n) => ({ internalid: n })), page: { limit: 500, offset: 0, hasmore: false }, source: 'netsuite' } })
+    const { f, calls } = fakeFetch({
+      '/items?prefix=MU6025TH&source=cache': { body: { data: [{ internalid: 7 }], page: { limit: 50, offset: 0, hasmore: false }, source: 'cache' } },
+      '/items/7?source=netsuite': { body: { data: { internalid: 7 }, source: 'netsuite' } },
+      [`/items?ids=${encodeURIComponent(ids.slice(0, 200).join(','))}&status=any&source=netsuite&limit=500&offset=0`]: page(ids.slice(0, 200)),
+      [`/items?ids=${encodeURIComponent(ids.slice(200).join(','))}&status=any&source=netsuite&limit=500&offset=0`]: page(ids.slice(200)),
+    })
+    const api = createClient({ baseUrl: 'https://designer.test/api/v1', token: 'tha_x', fetch: f })
+    const list = await api.items.list({ prefix: 'MU6025TH', source: 'cache' })
+    expect(list.source).toBe('cache')
+    expect((await api.items.get(7)).internalid).toBe(7)
+    const got = await api.items.byIds([...ids, 1])
+    expect(got.length).toBe(250)
+    expect(calls.length).toBe(4)
+  })
+})
+
 describe('format', () => {
   test('tranid', () => {
     expect(formatTranid('salesorder', '1640257')).toBe('SO1640257')

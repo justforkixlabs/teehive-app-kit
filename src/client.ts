@@ -27,14 +27,19 @@ export type BlanksOrder = Schemas['BlanksOrder']
 export type Page = Schemas['Page']
 export type StateEntry = Schemas['StateEntry']
 export type ProductionInputs = Schemas['ProductionInputs']
+export type Item = Schemas['Item']
 export interface StateValue<T = unknown> { value: T; updatedAt: string; updatedBy: string }
 
 type Query<P extends keyof paths> = paths[P]['get'] extends { parameters: { query?: infer Q } } ? NonNullable<Q> : never
 export type SalesOrderQuery = Query<'/salesorders'>
 export type EstimateQuery = Query<'/estimates'>
 export type DesignProjectQuery = Query<'/designprojects'>
+export type ItemQuery = Query<'/items'>
+/** Where an item answer came from: `netsuite` (current) or `cache` (faster, can be behind). */
+export type ItemSource = 'netsuite' | 'cache'
 
 export interface PageOf<T> { data: T[]; page: Page }
+export interface ItemPage extends PageOf<Item> { source: ItemSource }
 
 /** An error answer from the API: `status` is the HTTP status, `code` the API's error code. */
 export class DesignerApiError extends Error {
@@ -129,6 +134,30 @@ export function createClient(options: ClientOptions = {}) {
     all: (q: DesignProjectQuery = {}) => all(designprojects.list, q),
   }
 
+  /**
+   * Items. NetSuite answers by default; pass `source: 'cache'` for a faster answer that can miss
+   * recent changes (fine for type-ahead, not for acting on the result).
+   */
+  const items = {
+    list: (q: ItemQuery) => get<ItemPage>('/items', q),
+    get: async (internalid: number, source: ItemSource = 'netsuite') =>
+      (await get<{ data: Item; source: ItemSource }>(`/items/${id(internalid)}`, { source })).data,
+    all: (q: ItemQuery) => all(items.list, q),
+    /** Exactly these items, active or not, in id order (200 a request). Missing ids are simply absent. */
+    byIds: (ids: number[], source: ItemSource = 'netsuite') =>
+      batched([...new Set(ids)], 200, (chunk) => ({ ids: chunk.join(','), status: 'any', source })),
+    /** Active items with these UPCs (100 a request). Two items sharing a UPC both come back. */
+    byUpc: (upcs: string[], source: ItemSource = 'netsuite') =>
+      batched([...new Set(upcs)], 100, (chunk) => ({ upc: chunk.join(','), source })),
+  }
+  async function batched<V>(values: V[], size: number, query: (chunk: V[]) => ItemQuery): Promise<Item[]> {
+    const out: Item[] = []
+    for (let i = 0; i < values.length; i += size) {
+      for await (const item of all(items.list, query(values.slice(i, i + size)))) out.push(item)
+    }
+    return out
+  }
+
   /** Design items for sales orders, from the projects created from each order's estimate (≤ 200 a call). */
   async function designitemsFor(salesorders: number[]): Promise<OrderDesignItem[]> {
     const out: OrderDesignItem[] = []
@@ -211,6 +240,7 @@ export function createClient(options: ClientOptions = {}) {
     estimates,
     designprojects,
     designitems: designitemsFor,
+    items,
     production,
   }
 }
