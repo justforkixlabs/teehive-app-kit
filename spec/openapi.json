@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "TeeHive Data API",
-    "version": "0.4.1",
+    "version": "0.4.2",
     "description": "Business data for apps hosted by Designer (read-only), plus each app's own state and notifications. Field names: lowercase, no separators; familiar record names kept where the team knows them (internalid, tranid, trandate)."
   },
   "servers": [

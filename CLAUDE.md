@@ -74,7 +74,7 @@ Read `spec/openapi.json` (or the types in `src/types.ts`) for every field. The e
 
 1. Copy `template/` into the new repo, plus `theme.css` and `dist/index.js` from this kit.
 2. Edit `teehive-app.json`: `slug` (lowercase, dashes), `name`, `kind` (`frontend`),
-   `permissions` (`data:read`, plus `state:write` / `notify:send` if used), and optionally
+   `permissions` (`data:read`, or `items:read` for an app that only needs the item catalog, plus `state:write` / `notify:send` if used), and optionally
    `serve`: the folders and files Designer may serve (everything else in the repo stays private).
 3. Develop with `node dev.mjs` (Node 18 or later; see the file for the two environment variables).
 4. Push to the branch Designer tracks. An admin installs it once; after that **Update** in
