@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "TeeHive Data API",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "description": "Business data for apps hosted by Designer (read-only), plus each app's own state and notifications. Field names: lowercase, no separators; familiar record names kept where the team knows them (internalid, tranid, trandate)."
   },
   "servers": [
@@ -1405,6 +1405,11 @@
             },
             "description": "Subsidiary internalids the item belongs to (usually one). The cache records only one"
           },
+          "averagecost": {
+            "type": "number",
+            "nullable": true,
+            "description": "Average cost from the item record (not per location). Always null from the cache"
+          },
           "inactive": {
             "type": "boolean"
           },
@@ -1435,6 +1440,7 @@
           "pickbin",
           "overstockbin",
           "subsidiaries",
+          "averagecost",
           "inactive",
           "modified",
           "synced"

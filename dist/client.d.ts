@@ -666,6 +666,7 @@ export declare function createClient(options?: ClientOptions): {
             pickbin: string | null;
             overstockbin: string | null;
             subsidiaries: number[];
+            averagecost: number | null;
             inactive: boolean;
             modified: string | null;
             synced: string | null;
@@ -684,6 +685,7 @@ export declare function createClient(options?: ClientOptions): {
             pickbin: string | null;
             overstockbin: string | null;
             subsidiaries: number[];
+            averagecost: number | null;
             inactive: boolean;
             modified: string | null;
             synced: string | null;
@@ -703,6 +705,7 @@ export declare function createClient(options?: ClientOptions): {
             pickbin: string | null;
             overstockbin: string | null;
             subsidiaries: number[];
+            averagecost: number | null;
             inactive: boolean;
             modified: string | null;
             synced: string | null;
@@ -722,6 +725,7 @@ export declare function createClient(options?: ClientOptions): {
             pickbin: string | null;
             overstockbin: string | null;
             subsidiaries: number[];
+            averagecost: number | null;
             inactive: boolean;
             modified: string | null;
             synced: string | null;
