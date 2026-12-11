@@ -44,6 +44,7 @@ Read `spec/openapi.json` (or the types in `src/types.ts`) for every field. The e
 | Estimates | `api.estimates.list/get/items/all` | `status`: A Open, B Processed, C Closed, X Expired, V Voided |
 | Design projects | `api.designprojects.list/get/items/revisions/all` | `status` 1 Active, 2 Cancelled, 3 Completed, null = Open. `itemstatus` summarises the items' design status (100 = Mixed) |
 | Design items for orders | `api.designitems([soIds])` | items of the projects created from each order's estimate; `salesorder` on each |
+| Items | `api.items.list/get/all/byIds/byUpc` | find by SKU text (`q`), SKU start (`prefix`), matrix parent, ids or UPC; `subsidiary`, `type`, `matrix`, `status` filters. `itemid` is the SKU, not a key. Stock is held by matrix children and standalone items, never by parents |
 | Production | `api.production.throughput(from)`, `.blanks()`, `.inputs()` | invoiced pieces and dollars per day and production type; open orders waiting on blanks; everything a planning board needs in one read (proof links in it expire after an hour) |
 
 - **`internalid` is the key** everywhere. References to other records are their `internalid`
@@ -62,6 +63,10 @@ Read `spec/openapi.json` (or the types in `src/types.ts`) for every field. The e
   for now; don't write anything that depends on every line having a step.
 - **Some sales order fields are read live** (stage, dates, urgent, totals). A list of 200 takes
   a couple of seconds uncached; poll every few minutes, not every few seconds.
+- **Items come from NetSuite unless you ask for the cache.** `source: 'cache'` answers about ten
+  times faster but can be behind (new items missing, inactive ones still active, renamed SKUs).
+  Use it for type-ahead; read from NetSuite (the default) before printing, counting or saving
+  anything based on the answer. Every item response says which `source` answered.
 - **Errors** throw `DesignerApiError` with `status` and `code` (`RATE_LIMITED` at 60 requests a
   minute per user or app; cache what you can).
 

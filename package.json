@@ -1,6 +1,6 @@
 {
   "name": "@teehive/app-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "SDK for apps hosted by TeeHive Designer: typed Data API client, theme tokens, app template",
   "type": "module",
   "private": true,

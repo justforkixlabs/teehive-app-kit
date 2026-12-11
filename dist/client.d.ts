@@ -25,6 +25,7 @@ export type BlanksOrder = Schemas['BlanksOrder'];
 export type Page = Schemas['Page'];
 export type StateEntry = Schemas['StateEntry'];
 export type ProductionInputs = Schemas['ProductionInputs'];
+export type Item = Schemas['Item'];
 export interface StateValue<T = unknown> {
     value: T;
     updatedAt: string;
@@ -38,9 +39,15 @@ type Query<P extends keyof paths> = paths[P]['get'] extends {
 export type SalesOrderQuery = Query<'/salesorders'>;
 export type EstimateQuery = Query<'/estimates'>;
 export type DesignProjectQuery = Query<'/designprojects'>;
+export type ItemQuery = Query<'/items'>;
+/** Where an item answer came from: `netsuite` (current) or `cache` (faster, can be behind). */
+export type ItemSource = 'netsuite' | 'cache';
 export interface PageOf<T> {
     data: T[];
     page: Page;
+}
+export interface ItemPage extends PageOf<Item> {
+    source: ItemSource;
 }
 /** An error answer from the API: `status` is the HTTP status, `code` the API's error code. */
 export declare class DesignerApiError extends Error {
@@ -643,6 +650,83 @@ export declare function createClient(options?: ClientOptions): {
         }, any, any>;
     };
     designitems: (salesorders: number[]) => Promise<OrderDesignItem[]>;
+    items: {
+        list: (q: ItemQuery) => Promise<ItemPage>;
+        get: (internalid: number, source?: ItemSource) => Promise<{
+            internalid: number;
+            itemid: string | null;
+            displayname: string | null;
+            description: string | null;
+            type: string | null;
+            matrix: "parent" | "child" | null;
+            parent: number | null;
+            upc: string | null;
+            size: string | null;
+            color: string | null;
+            pickbin: string | null;
+            overstockbin: string | null;
+            subsidiaries: number[];
+            inactive: boolean;
+            modified: string | null;
+            synced: string | null;
+        }>;
+        all: (q: ItemQuery) => AsyncGenerator<{
+            internalid: number;
+            itemid: string | null;
+            displayname: string | null;
+            description: string | null;
+            type: string | null;
+            matrix: "parent" | "child" | null;
+            parent: number | null;
+            upc: string | null;
+            size: string | null;
+            color: string | null;
+            pickbin: string | null;
+            overstockbin: string | null;
+            subsidiaries: number[];
+            inactive: boolean;
+            modified: string | null;
+            synced: string | null;
+        }, any, any>;
+        /** Exactly these items, active or not, in id order (200 a request). Missing ids are simply absent. */
+        byIds: (ids: number[], source?: ItemSource) => Promise<{
+            internalid: number;
+            itemid: string | null;
+            displayname: string | null;
+            description: string | null;
+            type: string | null;
+            matrix: "parent" | "child" | null;
+            parent: number | null;
+            upc: string | null;
+            size: string | null;
+            color: string | null;
+            pickbin: string | null;
+            overstockbin: string | null;
+            subsidiaries: number[];
+            inactive: boolean;
+            modified: string | null;
+            synced: string | null;
+        }[]>;
+        /** Active items with these UPCs (100 a request). Two items sharing a UPC both come back. */
+        byUpc: (upcs: string[], source?: ItemSource) => Promise<{
+            internalid: number;
+            itemid: string | null;
+            displayname: string | null;
+            description: string | null;
+            type: string | null;
+            matrix: "parent" | "child" | null;
+            parent: number | null;
+            upc: string | null;
+            size: string | null;
+            color: string | null;
+            pickbin: string | null;
+            overstockbin: string | null;
+            subsidiaries: number[];
+            inactive: boolean;
+            modified: string | null;
+            synced: string | null;
+        }[]>;
+    };
     production: {
         /** Invoiced pieces and dollars per day and production type, since `from` (≤ 180 days back). */
         throughput: (from: string) => Promise<{

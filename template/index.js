@@ -155,6 +155,21 @@ function createClient(options = {}) {
     revisions: (internalid, itemid) => one(`/designprojects/${id(internalid)}/items/${id(itemid)}/revisions`),
     all: (q = {}) => all(designprojects.list, q)
   };
+  const items = {
+    list: (q) => get("/items", q),
+    get: async (internalid, source = "netsuite") => (await get(`/items/${id(internalid)}`, { source })).data,
+    all: (q) => all(items.list, q),
+    byIds: (ids, source = "netsuite") => batched([...new Set(ids)], 200, (chunk) => ({ ids: chunk.join(","), status: "any", source })),
+    byUpc: (upcs, source = "netsuite") => batched([...new Set(upcs)], 100, (chunk) => ({ upc: chunk.join(","), source }))
+  };
+  async function batched(values, size, query) {
+    const out = [];
+    for (let i = 0;i < values.length; i += size) {
+      for await (const item of all(items.list, query(values.slice(i, i + size))))
+        out.push(item);
+    }
+    return out;
+  }
   async function designitemsFor(salesorders) {
     const out = [];
     const ids = [...new Set(salesorders)];
@@ -204,6 +219,7 @@ function createClient(options = {}) {
     estimates,
     designprojects,
     designitems: designitemsFor,
+    items,
     production
   };
 }

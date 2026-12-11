@@ -999,6 +999,209 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find items by SKU, name, UPC, matrix family or id, from NetSuite (default) or the cache */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    prefix?: string;
+                    parent?: number;
+                    ids?: string;
+                    upc?: string;
+                    subsidiary?: number;
+                    type?: string;
+                    matrix?: "parent" | "child" | "none";
+                    status?: "active" | "inactive" | "any";
+                    source?: "netsuite" | "cache";
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of items */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Item"][];
+                            page: components["schemas"]["Page"];
+                            /**
+                             * @description Where the answer came from. `netsuite` is current. `cache` is a local copy, about ten times faster, that can miss recent changes (new items, inactivations, renamed SKUs): use it for type-ahead, and ask NetSuite before acting on an answer
+                             * @enum {string}
+                             */
+                            source: "netsuite" | "cache";
+                        };
+                    };
+                };
+                /** @description Invalid parameter */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No valid credential */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limit */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Database unavailable */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One item, active or not */
+        get: {
+            parameters: {
+                query?: {
+                    source?: "netsuite" | "cache";
+                };
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Item"];
+                            /**
+                             * @description Where the answer came from. `netsuite` is current. `cache` is a local copy, about ten times faster, that can miss recent changes (new items, inactivations, renamed SKUs): use it for type-ahead, and ask NetSuite before acting on an answer
+                             * @enum {string}
+                             */
+                            source: "netsuite" | "cache";
+                        };
+                    };
+                };
+                /** @description Invalid parameter */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No valid credential */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limit */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Database unavailable */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/designitems": {
         parameters: {
             query?: never;
@@ -2270,6 +2473,45 @@ export interface components {
             memo: string | null;
             /** @description Customer's feedback */
             review: string | null;
+        };
+        Item: {
+            internalid: number;
+            /** @description Item name/number (the SKU), e.g. MU6025TH-Black-L, without its parent. Not a key: it can be renamed */
+            itemid: string | null;
+            displayname: string | null;
+            /** @description Sales description */
+            description: string | null;
+            /** @description inventory, noninventory, assembly, kit, service, othercharge, discount, markup, group, payment, description, subtotal, giftcertificate, download; null if not recognised */
+            type: string | null;
+            /**
+             * @description Matrix parent (holds no stock), matrix child (one size and colour), or null for a standalone item
+             * @enum {string|null}
+             */
+            matrix: "parent" | "child" | null;
+            /** @description Matrix parent item internalid */
+            parent: number | null;
+            upc: string | null;
+            /** @description A matrix child's size, e.g. Adult Large */
+            size: string | null;
+            /** @description A matrix child's colour */
+            color: string | null;
+            /** @description Pick bin (free text) */
+            pickbin: string | null;
+            /** @description Overstock bin (free text). Always null from the cache */
+            overstockbin: string | null;
+            /** @description Subsidiary internalids the item belongs to (usually one). The cache records only one */
+            subsidiaries: number[];
+            inactive: boolean;
+            /**
+             * @description Account local time, no offset (the sync stores none)
+             * @example 2026-11-30T14:05:00
+             */
+            modified: string | null;
+            /**
+             * @description When the cache last received this item; null from NetSuite
+             * @example 2026-11-30T14:05:00
+             */
+            synced: string | null;
         };
         OrderDesignItem: components["schemas"]["DesignItem"] & {
             /** @description The sales order whose estimate the design project came from */

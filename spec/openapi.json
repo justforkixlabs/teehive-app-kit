@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "TeeHive Data API",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "description": "Business data for apps hosted by Designer (read-only), plus each app's own state and notifications. Field names: lowercase, no separators; familiar record names kept where the team knows them (internalid, tranid, trandate)."
   },
   "servers": [
@@ -1333,6 +1333,111 @@
           "dimensions",
           "memo",
           "review"
+        ]
+      },
+      "Item": {
+        "type": "object",
+        "properties": {
+          "internalid": {
+            "type": "integer"
+          },
+          "itemid": {
+            "type": "string",
+            "nullable": true,
+            "description": "Item name/number (the SKU), e.g. MU6025TH-Black-L, without its parent. Not a key: it can be renamed"
+          },
+          "displayname": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Sales description"
+          },
+          "type": {
+            "type": "string",
+            "nullable": true,
+            "description": "inventory, noninventory, assembly, kit, service, othercharge, discount, markup, group, payment, description, subtotal, giftcertificate, download; null if not recognised"
+          },
+          "matrix": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "parent",
+              "child"
+            ],
+            "description": "Matrix parent (holds no stock), matrix child (one size and colour), or null for a standalone item"
+          },
+          "parent": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Matrix parent item internalid"
+          },
+          "upc": {
+            "type": "string",
+            "nullable": true
+          },
+          "size": {
+            "type": "string",
+            "nullable": true,
+            "description": "A matrix child's size, e.g. Adult Large"
+          },
+          "color": {
+            "type": "string",
+            "nullable": true,
+            "description": "A matrix child's colour"
+          },
+          "pickbin": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pick bin (free text)"
+          },
+          "overstockbin": {
+            "type": "string",
+            "nullable": true,
+            "description": "Overstock bin (free text). Always null from the cache"
+          },
+          "subsidiaries": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Subsidiary internalids the item belongs to (usually one). The cache records only one"
+          },
+          "inactive": {
+            "type": "boolean"
+          },
+          "modified": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account local time, no offset (the sync stores none)",
+            "example": "2026-11-30T14:05:00"
+          },
+          "synced": {
+            "type": "string",
+            "nullable": true,
+            "description": "When the cache last received this item; null from NetSuite",
+            "example": "2026-11-30T14:05:00"
+          }
+        },
+        "required": [
+          "internalid",
+          "itemid",
+          "displayname",
+          "description",
+          "type",
+          "matrix",
+          "parent",
+          "upc",
+          "size",
+          "color",
+          "pickbin",
+          "overstockbin",
+          "subsidiaries",
+          "inactive",
+          "modified",
+          "synced"
         ]
       },
       "OrderDesignItem": {
@@ -3086,6 +3191,364 @@
                   },
                   "required": [
                     "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items": {
+      "get": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Find items by SKU, name, UPC, matrix family or id, from NetSuite (default) or the cache",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 60,
+              "description": "Text in the SKU or display name, or an exact UPC (at least 2 characters)"
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][\\w .#/+-]{0,39}$",
+              "description": "SKU starts with, e.g. MU6025TH (a matrix family and its children)"
+            },
+            "required": false,
+            "name": "prefix",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "description": "Children of this matrix parent"
+            },
+            "required": false,
+            "name": "parent",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+(,\\d+){0,199}$",
+              "description": "Exactly these items (up to 200 internalids, comma-separated)"
+            },
+            "required": false,
+            "name": "ids",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z-]{4,20}(,[0-9A-Za-z-]{4,20}){0,99}$",
+              "description": "Items with these UPCs (up to 100, comma-separated). Two items sharing a UPC both come back"
+            },
+            "required": false,
+            "name": "upc",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "description": "Only items of this subsidiary. The API serves one subsidiary; any other is refused (403)"
+            },
+            "required": false,
+            "name": "subsidiary",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(inventory|noninventory|assembly|kit|service|othercharge|discount|markup|group|payment|description|subtotal|giftcertificate|download)(,(inventory|noninventory|assembly|kit|service|othercharge|discount|markup|group|payment|description|subtotal|giftcertificate|download))*$",
+              "description": "Item types, comma-separated (e.g. inventory)"
+            },
+            "required": false,
+            "name": "type",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "parent",
+                "child",
+                "none"
+              ],
+              "description": "parent, child, or none (standalone items). Stock is held by children and standalone items"
+            },
+            "required": false,
+            "name": "matrix",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive",
+                "any"
+              ],
+              "default": "active",
+              "description": "Default active"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "netsuite",
+                "cache"
+              ],
+              "default": "netsuite",
+              "description": "netsuite (default): current. cache: faster, may be behind (see the response `source`)"
+            },
+            "required": false,
+            "name": "source",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 50,
+              "description": "1–500, default 50"
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "nullable": false,
+              "minimum": 0,
+              "description": "Records to skip, default 0"
+            },
+            "required": false,
+            "name": "offset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Item"
+                      }
+                    },
+                    "page": {
+                      "$ref": "#/components/schemas/Page"
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "netsuite",
+                        "cache"
+                      ],
+                      "description": "Where the answer came from. `netsuite` is current. `cache` is a local copy, about ten times faster, that can miss recent changes (new items, inactivations, renamed SKUs): use it for type-ahead, and ask NetSuite before acting on an answer"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page",
+                    "source"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/{id}": {
+      "get": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "One item, active or not",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "netsuite",
+                "cache"
+              ],
+              "default": "netsuite",
+              "description": "netsuite (default): current. cache: faster, may be behind (see the response `source`)"
+            },
+            "required": false,
+            "name": "source",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Item"
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "netsuite",
+                        "cache"
+                      ],
+                      "description": "Where the answer came from. `netsuite` is current. `cache` is a local copy, about ten times faster, that can miss recent changes (new items, inactivations, renamed SKUs): use it for type-ahead, and ask NetSuite before acting on an answer"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "source"
                   ]
                 }
               }
