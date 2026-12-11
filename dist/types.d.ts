@@ -2500,6 +2500,8 @@ export interface components {
             overstockbin: string | null;
             /** @description Subsidiary internalids the item belongs to (usually one). The cache records only one */
             subsidiaries: number[];
+            /** @description Average cost from the item record (not per location). Always null from the cache */
+            averagecost: number | null;
             inactive: boolean;
             /**
              * @description Account local time, no offset (the sync stores none)

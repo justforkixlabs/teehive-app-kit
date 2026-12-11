@@ -31,7 +31,7 @@ for await (const dp of api.designprojects.all({ status: 'open,1' })) { /* every 
 const sizes = await api.items.list({ prefix: 'TEE100', matrix: 'child' })   // from NetSuite; source: 'cache' for type-ahead
 ```
 
-Install it as a git dependency (`github:justforkixlabs/teehive-app-kit#v0.2.0`), or copy
+Install it as a git dependency (`github:justforkixlabs/teehive-app-kit#v0.2.1`), or copy
 `dist/index.js` and `theme.css` into your app.
 
 ## Credentials
